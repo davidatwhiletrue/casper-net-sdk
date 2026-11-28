@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -247,13 +248,9 @@ namespace Casper.Network.SDK.Types
             if (deploy.Payment is ModuleBytesDeployItem paymentModule)
             {
                 var amountArg = paymentModule.RuntimeArgs.FirstOrDefault(arg => arg.Name == "amount");
-                if (amountArg == null)
-                    pricingMode = Types.PricingMode.PaymentLimited(0, (byte)deploy.Header.GasPrice, false);
-                else
-                {
-                    var paymentAmount = (ulong)amountArg.Value.ToBigInteger();
-                    pricingMode = Types.PricingMode.PaymentLimited(paymentAmount, (byte)deploy.Header.GasPrice, paymentModule.ModuleBytes == null);
-                }
+                var paymentAmount = GetDeployPaymentAmount(amountArg?.Value);
+                var standardPayment = paymentModule.ModuleBytes == null || paymentModule.ModuleBytes.Length == 0;
+                pricingMode = Types.PricingMode.PaymentLimited(paymentAmount, (byte)deploy.Header.GasPrice, standardPayment);
             }
             else
             {
@@ -276,6 +273,38 @@ namespace Casper.Network.SDK.Types
             };
         }
         
+        private static ulong GetDeployPaymentAmount(CLValue value)
+        {
+            if (value == null)
+                return 0;
+
+            string amount;
+            switch (value.TypeInfo.Type)
+            {
+                case CLType.String:
+                    amount = value.ToString();
+                    break;
+                case CLType.U8:
+                case CLType.U32:
+                case CLType.U64:
+                case CLType.U128:
+                case CLType.U256:
+                case CLType.U512:
+                case CLType.I32:
+                case CLType.I64:
+                    amount = value.ToBigInteger().ToString(CultureInfo.InvariantCulture);
+                    break;
+                default:
+                    return 0;
+            }
+
+            if (amount.Length == 0 || amount.Any(c => c < '0' || c > '9'))
+                return 0;
+
+            // Parse only after validating the entire decimal value, retaining ulong overflow errors.
+            return ulong.Parse(amount, NumberStyles.None, CultureInfo.InvariantCulture);
+        }
+
         public static explicit operator Transaction(TransactionV1 transactionV1)
         {
             ITransactionInvocation transactionInvocation;
