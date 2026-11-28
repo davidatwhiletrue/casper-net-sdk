@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using System.Numerics;
+using System.Text.Json;
 using Casper.Network.SDK.Converters;
 using Casper.Network.SDK.Utils;
 
@@ -10,14 +11,21 @@ namespace Casper.Network.SDK.Types
     /// <summary>
     /// Base class for the possible variants of an executable deploy.
     /// </summary>
-    public abstract class ExecutableDeployItem
+    public abstract class ExecutableDeployItem : IJsonOnDeserialized
     {
         /// <summary>
         /// List of runtime arguments.
         /// </summary>
         [JsonPropertyName("args")]
+        [JsonRequired]
         [JsonConverter(typeof(GenericListConverter<NamedArg, NamedArg.NamedArgConverter>))]
         public List<NamedArg> RuntimeArgs { get; init; }
+
+        void IJsonOnDeserialized.OnDeserialized()
+        {
+            if (RuntimeArgs == null)
+                throw new JsonException($"Cannot deserialize {JsonPropertyName()}: args must be a non-null array.");
+        }
 
         public abstract byte Tag();
 

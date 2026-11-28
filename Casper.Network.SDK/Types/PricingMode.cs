@@ -49,6 +49,7 @@ namespace Casper.Network.SDK.Types
         /// Standard payment.
         /// </summary>
         [JsonPropertyName("standard_payment")]
+        [JsonRequired]
         public bool StandardPayment { get; init; }
 
         /// <summary>

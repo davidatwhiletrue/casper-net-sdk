@@ -94,6 +94,11 @@ namespace Casper.Network.SDK.Types
         public Deploy(string hash, DeployHeader header, ExecutableDeployItem payment,
             ExecutableDeployItem session, List<Approval> approvals)
         {
+            if (payment == null)
+                throw new JsonException("Cannot deserialize Deploy: payment is required and must not be null.");
+            if (session == null)
+                throw new JsonException("Cannot deserialize Deploy: session is required and must not be null.");
+
             this.Hash = hash;
             this.Header = header;
             this.Payment = payment;

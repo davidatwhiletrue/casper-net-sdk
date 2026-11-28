@@ -7,14 +7,20 @@ namespace Casper.Network.SDK.Converters
 {
     public class ExecutableDeployItemConverter : JsonConverter<ExecutableDeployItem>
     {
+        public override bool HandleNull => true;
+
         public override ExecutableDeployItem Read(
             ref Utf8JsonReader reader,
             Type typeToConvert,
             JsonSerializerOptions options)
         {
-            if (reader.TokenType == JsonTokenType.StartObject)
-                reader.Read();
-            
+            if (reader.TokenType != JsonTokenType.StartObject)
+                throw new JsonException("Cannot deserialize ExecutableDeployItem: expected a non-null variant object.");
+
+            reader.Read();
+            if (reader.TokenType != JsonTokenType.PropertyName)
+                throw new JsonException("Cannot deserialize ExecutableDeployItem: expected exactly one variant.");
+
             var name = reader.GetString();
             reader.Read();
 
@@ -37,8 +43,10 @@ namespace Casper.Network.SDK.Converters
             if (item == null)
                 throw new JsonException($"Could not deserialize an ExecutableDeployItem object with name {name}");
 
-            if (reader.TokenType == JsonTokenType.EndObject)
-                reader.Read();
+            reader.Read();
+            if (reader.TokenType != JsonTokenType.EndObject)
+                throw new JsonException("Cannot deserialize ExecutableDeployItem: expected exactly one variant.");
+
             return item;
         }
 
@@ -47,6 +55,12 @@ namespace Casper.Network.SDK.Converters
             ExecutableDeployItem item,
             JsonSerializerOptions options)
         {
+            if (item == null)
+            {
+                writer.WriteNullValue();
+                return;
+            }
+
             writer.WriteStartObject();
             writer.WritePropertyName(item.JsonPropertyName());
             if (item is ModuleBytesDeployItem mbItem)

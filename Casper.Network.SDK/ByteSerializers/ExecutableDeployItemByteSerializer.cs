@@ -10,6 +10,11 @@ namespace Casper.Network.SDK.ByteSerializers
     {
         public byte[] ToBytes(ExecutableDeployItem source)
         {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+            if (source.RuntimeArgs == null)
+                throw new ArgumentException("Executable deploy item RuntimeArgs must not be null.", nameof(source));
+
             var ms = new MemoryStream();
             WriteByte(ms, source.Tag());
 
