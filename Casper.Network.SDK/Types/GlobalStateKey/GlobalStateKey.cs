@@ -1,5 +1,7 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -232,7 +234,8 @@ namespace Casper.Network.SDK.Types
                 0x02 => new URef(bytes.Slice(1)),
                 0x03 => new TransferKey("transfer-" + Hex.ToHexString(bytes.Slice(1))),
                 0x04 => new DeployInfoKey("deploy-" + Hex.ToHexString(bytes.Slice(1))),
-                0x05 => new EraInfoKey("era-" + BitConverter.ToInt64(bytes, 1)),
+                0x05 => new EraInfoKey("era-" + BinaryPrimitives.ReadUInt64LittleEndian(bytes.AsSpan(1))
+                    .ToString(CultureInfo.InvariantCulture)),
                 0x06 => new BalanceKey("balance-" + Hex.ToHexString(bytes.Slice(1))),
                 0x07 => new BidKey("bid-" + Hex.ToHexString(bytes.Slice(1))),
                 0x08 => new WithdrawKey("withdraw-" + Hex.ToHexString(bytes.Slice(1))),
@@ -507,7 +510,8 @@ namespace Casper.Network.SDK.Types
                 throw new ArgumentException($"Key not valid. It should start with '{KEYPREFIX}'.",
                     nameof(key));
             
-            if(!long.TryParse(key.Substring(KEYPREFIX.Length), out var eraNum))
+            if (!ulong.TryParse(key.Substring(KEYPREFIX.Length), NumberStyles.None,
+                    CultureInfo.InvariantCulture, out _))
                 throw new ArgumentException($"Key not valid. Cannot parse era number.",
                     nameof(key));
         }
