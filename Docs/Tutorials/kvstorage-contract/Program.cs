@@ -45,7 +45,7 @@ namespace Casper.Network.SDK.Tutorials
             File.WriteAllText($"res3.json", getResponse.Result.GetRawText());
 
             var result = getResponse.Parse();
-            var execResult = result.ExecutionResults.First();
+            var execResult = result.ExecutionInfo.ExecutionResult;
             Console.WriteLine("Deploy COST : " + execResult.Cost);
         }
 
@@ -68,12 +68,12 @@ namespace Casper.Network.SDK.Tutorials
             var tokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(120));
             var deployResponse = await casperSdk.GetDeploy(deployHash, tokenSource.Token);
 
-            var execResult = deployResponse.Parse().ExecutionResults.First();
+            var execResult = deployResponse.Parse().ExecutionInfo.ExecutionResult;
 
             Console.WriteLine("Deploy COST : " + execResult.Cost);
 
-            var contractHash = execResult.Effect.Transforms.First(t =>
-                t.Type == TransformType.WriteContract).Key;
+            var contractHash = execResult.Effect.First(t =>
+                t.Kind is WriteContractLegacyTransformKind).Key;
             Console.WriteLine("Contract key: " + contractHash);
 
             return (HashKey)contractHash;

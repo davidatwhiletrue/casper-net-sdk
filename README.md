@@ -50,7 +50,7 @@ Refer to the [`casper-nctl-docker`](https://github.com/make-software/casper-nctl
 
 ## Build/Test instructions
 
-To build this library, install .NET 5.0 or higher and build with command:
+To build this library, install the .NET 10 SDK and build with command:
 
 ```
 dotnet build --configuration Release

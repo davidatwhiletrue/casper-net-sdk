@@ -53,12 +53,12 @@ public static async Task<HashKey> DeployKVStorageContract()
     var tokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(120));
     var deployResponse = await casperSdk.GetDeploy(deployHash, tokenSource.Token);
 
-    var execResult = deployResponse.Parse().ExecutionResults.First();
+    var execResult = deployResponse.Parse().ExecutionInfo.ExecutionResult;
 
     Console.WriteLine("Deploy COST : " + execResult.Cost);
     
-    var contractHash = execResult.Effect.Transforms.First(t =>
-                t.Type == TransformType.WriteContract).Key;
+    var contractHash = execResult.Effect.First(t =>
+                t.Kind is WriteContractLegacyTransformKind).Key;
     Console.WriteLine("Contract key: " + contractHash);
     
     return (HashKey)contractHash;

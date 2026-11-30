@@ -55,7 +55,7 @@ public static async Task FundAccount()
   var tokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(120));
   var getResponse = await casperSdk.GetDeploy(deployHash, tokenSource.Token);
   
-  var execResult = getResponse.Parse().ExecutionResults.First();
+  var execResult = getResponse.Parse().ExecutionInfo.ExecutionResult;
   Console.WriteLine("Deploy COST : " + execResult.Cost);
 }
 ```
@@ -93,11 +93,11 @@ public static async Task DeployContract(string wasmFile)
   var tokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(120));
   var getResponse = await casperSdk.GetDeploy(deployHash, tokenSource.Token);
   
-  var execResult = getResponse.Parse().ExecutionResults.First();
+  var execResult = getResponse.Parse().ExecutionInfo.ExecutionResult;
   
   Console.WriteLine("Deploy COST : " + execResult.Cost);
-  Console.WriteLine("Contract key: " + execResult.Effect.Transforms.First(t =>
-      t.Type == TransformType.WriteContract).Key);
+  Console.WriteLine("Contract key: " + execResult.Effect.First(t =>
+      t.Kind is WriteContractLegacyTransformKind).Key);
 }
 ```
 
@@ -180,7 +180,7 @@ public static async Task CallCounterInc()
   var tokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(120));
   var getResponse = await casperSdk.GetDeploy(deployHash, tokenSource.Token);
   
-  var execResult = getResponse.Parse().ExecutionResults.First();
+  var execResult = getResponse.Parse().ExecutionInfo.ExecutionResult;
   
   Console.WriteLine("Deploy COST : " + execResult.Cost);
 }
