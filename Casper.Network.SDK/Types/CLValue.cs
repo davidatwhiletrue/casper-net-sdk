@@ -319,12 +319,13 @@ namespace Casper.Network.SDK.Types
         }
 
         /// <summary>
-        /// Returns a List `CLValue` object.
+        /// Returns a List `CLValue` object. Empty lists use Any as the element type;
+        /// use EmptyList to specify the element type explicitly.
         /// </summary>
         public static CLValue List(CLValue[] values)
         {
             if (values.Length == 0)
-                throw new ArgumentOutOfRangeException(nameof(values), "Can't create instance for empty list");
+                return EmptyList(CLType.Any);
 
             var ms = new MemoryStream();
 
