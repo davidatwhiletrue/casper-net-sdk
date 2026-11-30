@@ -321,10 +321,19 @@ namespace Casper.Network.SDK.Types
         /// <summary>
         /// Returns a List `CLValue` object.
         /// </summary>
-        public static CLValue List(CLValue[] values)
+        /// <param name="values">List items, which must have compatible types.</param>
+        /// <param name="innerTypeInfo">
+        /// Optional item type. Defaults to Any for empty lists; otherwise inferred from the first item.
+        /// When supplied for a non-empty list, it must match the first item's type.
+        /// </param>
+        public static CLValue List(CLValue[] values, CLTypeInfo innerTypeInfo = null)
         {
             if (values.Length == 0)
-                throw new ArgumentOutOfRangeException(nameof(values), "Can't create instance for empty list");
+                return EmptyList(innerTypeInfo ?? new CLTypeInfo(CLType.Any));
+
+            var typeInfo = values[0].TypeInfo;
+            if (innerTypeInfo != null && !innerTypeInfo.Equals(typeInfo))
+                throw new ArgumentException("The list type must match the first item's type", nameof(innerTypeInfo));
 
             var ms = new MemoryStream();
 
@@ -333,7 +342,6 @@ namespace Casper.Network.SDK.Types
                 Array.Reverse(bytes);
             ms.Write(bytes);
 
-            var typeInfo = values[0].TypeInfo;
             foreach (var clValue in values)
             {
                 ms.Write(clValue.Bytes);
