@@ -44,7 +44,7 @@ namespace Casper.Network.SDK.Tutorials
             var tokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(120));
             var getResponse = await casperSdk.GetDeploy(deployHash, tokenSource.Token);
 
-            var execResult = getResponse.Parse().ExecutionResults.First();
+            var execResult = getResponse.Parse().ExecutionInfo.ExecutionResult;
             Console.WriteLine("Deploy COST : " + execResult.Cost);
         }
 
@@ -66,7 +66,7 @@ namespace Casper.Network.SDK.Tutorials
             var tokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(120));
             var getResponse = await casperSdk.GetDeploy(deployHash, tokenSource.Token);
 
-            var execResult = getResponse.Parse().ExecutionResults.First();
+            var execResult = getResponse.Parse().ExecutionInfo.ExecutionResult;
 
             Console.WriteLine("Deploy COST : " + execResult.Cost);
         }
@@ -117,7 +117,7 @@ namespace Casper.Network.SDK.Tutorials
             var tokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(120));
             var getResponse = await casperSdk.GetDeploy(deployHash, tokenSource.Token);
 
-            var execResult = getResponse.Parse().ExecutionResults.First();
+            var execResult = getResponse.Parse().ExecutionInfo.ExecutionResult;
 
             Console.WriteLine("Deploy COST : " + execResult.Cost);
         }

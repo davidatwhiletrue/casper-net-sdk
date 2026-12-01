@@ -50,11 +50,13 @@ Refer to the [`casper-nctl-docker`](https://github.com/make-software/casper-nctl
 
 ## Build/Test instructions
 
-To build this library, install .NET 5.0 or higher and build with command:
+To build this library, install the .NET 10 SDK and build with command:
 
 ```
 dotnet build --configuration Release
 ```
+
+The library packages target .NET 10 and .NET Standard 2.0. Tests run on .NET 10 for both library targets.
 
 To run the tests, use this command:
 

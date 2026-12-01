@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <LangVersion>9.0</LangVersion>
         <IsPackable>false</IsPackable>
         <RootNamespace>Casper.Network.SDK.CES.Test</RootNamespace>
@@ -16,11 +16,11 @@
 
     <PropertyGroup>
         <CustomTargetFramework Condition="'$(TEST_FRAMEWORK)' != ''">$(TEST_FRAMEWORK)</CustomTargetFramework>
-        <CustomTargetFramework Condition="'$(CustomTargetFramework)' == ''">net8.0</CustomTargetFramework>
+        <CustomTargetFramework Condition="'$(CustomTargetFramework)' == ''">net10.0</CustomTargetFramework>
     </PropertyGroup>
 
-    <ItemGroup Condition="'$(CustomTargetFramework)' == 'net8.0'">
-        <ProjectReference Include="..\Casper.Network.SDK.CES\Casper.Network.SDK.CES.csproj" Properties="TargetFramework=net8.0" />
+    <ItemGroup Condition="'$(CustomTargetFramework)' == 'net10.0'">
+        <ProjectReference Include="..\Casper.Network.SDK.CES\Casper.Network.SDK.CES.csproj" Properties="TargetFramework=net10.0" />
     </ItemGroup>
     <ItemGroup Condition="'$(CustomTargetFramework)' == 'netstandard2.0'">
         <ProjectReference Include="..\Casper.Network.SDK.CES\Casper.Network.SDK.CES.csproj" Properties="TargetFramework=netstandard2.0" />
