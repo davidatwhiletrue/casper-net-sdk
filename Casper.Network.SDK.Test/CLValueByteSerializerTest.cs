@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
@@ -251,6 +252,82 @@ namespace NetCasperTest
             
             bytes = serializer.ToBytes(CLValue.OptionNone(new CLListTypeInfo(CLType.U32)));
             Assert.AreEqual("01000000000d0e04", Hex.ToHexString(bytes));
+        }
+
+        [Test]
+        public void ListPreservesSingleArgumentFactory()
+        {
+            Func<CLValue[], CLValue> factory = CLValue.List;
+            var list = factory(Array.Empty<CLValue>());
+
+            Assert.AreEqual(new CLListTypeInfo(CLType.Any), list.TypeInfo);
+        }
+
+        [Test]
+        public void ListWithNoValuesDefaultsToAny()
+        {
+            var list = CLValue.List(Array.Empty<CLValue>());
+
+            Assert.AreEqual(new CLListTypeInfo(CLType.Any), list.TypeInfo);
+            Assert.AreEqual("04000000000000000e15", Hex.ToHexString(serializer.ToBytes(list)));
+        }
+
+        [Test]
+        public void ListWithNoValuesUsesExplicitType()
+        {
+            var list = CLValue.List(Array.Empty<CLValue>(), CLType.U32);
+
+            Assert.AreEqual(new CLListTypeInfo(CLType.U32), list.TypeInfo);
+            Assert.AreEqual("04000000000000000e04", Hex.ToHexString(serializer.ToBytes(list)));
+        }
+
+        [Test]
+        public void ListWithNoValuesUsesConstructedType()
+        {
+            var innerType = new CLListTypeInfo(CLType.U32);
+            var list = CLValue.List(Array.Empty<CLValue>(), innerType);
+
+            Assert.AreEqual(new CLListTypeInfo(innerType), list.TypeInfo);
+            Assert.AreEqual("04000000000000000e0e04", Hex.ToHexString(serializer.ToBytes(list)));
+        }
+
+        [Test]
+        public void ListWithMatchingExplicitTypePreservesEncoding()
+        {
+            var values = new[] {CLValue.U32(1), CLValue.U32(2)};
+            var list = CLValue.List(values, CLType.U32);
+
+            Assert.AreEqual(new CLListTypeInfo(CLType.U32), list.TypeInfo);
+            Assert.AreEqual(serializer.ToBytes(CLValue.List(values)), serializer.ToBytes(list));
+        }
+
+        [Test]
+        public void ListRejectsMismatchedExplicitType()
+        {
+            var values = new[] {CLValue.U32(1)};
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => CLValue.List(values, CLType.U64));
+            Assert.Throws<ArgumentOutOfRangeException>(() => CLValue.List(values, CLType.Any));
+        }
+
+        [Test]
+        public void ListValidatesConstructedExplicitType()
+        {
+            var values = new[] {CLValue.List(new[] {CLValue.U32(1)})};
+            var list = CLValue.List(values, new CLListTypeInfo(CLType.U32));
+
+            Assert.AreEqual(new CLListTypeInfo(new CLListTypeInfo(CLType.U32)), list.TypeInfo);
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                CLValue.List(values, new CLListTypeInfo(CLType.U64)));
+        }
+
+        [Test]
+        public void ListRejectsMixedTypesWithOrWithoutExplicitType()
+        {
+            var values = new[] {CLValue.U32(1), CLValue.U64(2)};
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => CLValue.List(values));
+            Assert.Throws<ArgumentOutOfRangeException>(() => CLValue.List(values, CLType.U32));
         }
 
         [Test]

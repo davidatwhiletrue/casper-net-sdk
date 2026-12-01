@@ -321,10 +321,23 @@ namespace Casper.Network.SDK.Types
         /// <summary>
         /// Returns a List `CLValue` object.
         /// </summary>
-        public static CLValue List(CLValue[] values)
+        public static CLValue List(CLValue[] values) => List(values, null);
+
+        /// <summary>
+        /// Returns a List `CLValue` object with an optional element type.
+        /// </summary>
+        /// <param name="values">Values of a single compatible type.</param>
+        /// <param name="innerTypeInfo">Optional element type. Inferred from the first value,
+        /// or Any for an empty list, when omitted.</param>
+        public static CLValue List(CLValue[] values, CLTypeInfo innerTypeInfo = null)
         {
             if (values.Length == 0)
-                throw new ArgumentOutOfRangeException(nameof(values), "Can't create instance for empty list");
+                return EmptyList(innerTypeInfo ?? CLType.Any);
+
+            var typeInfo = values[0].TypeInfo;
+            if (innerTypeInfo != null && !typeInfo.IsListCompatibleWith(innerTypeInfo))
+                throw new ArgumentOutOfRangeException(nameof(innerTypeInfo),
+                    "The list type must match the type of the first value");
 
             var ms = new MemoryStream();
 
@@ -333,7 +346,6 @@ namespace Casper.Network.SDK.Types
                 Array.Reverse(bytes);
             ms.Write(bytes);
 
-            var typeInfo = values[0].TypeInfo;
             foreach (var clValue in values)
             {
                 ms.Write(clValue.Bytes);

@@ -257,6 +257,16 @@ var namedArgs = new List<NamedArg>()
 };
 ```
 
+Empty lists are also valid runtime arguments. The optional second argument specifies the element type; an empty list defaults to `CLType.Any` when it is omitted:
+
+```csharp
+var weights = new NamedArg("weights", CLValue.List(Array.Empty<CLValue>()));
+var emptyU32s = CLValue.List(Array.Empty<CLValue>(), CLType.U32);
+var emptyLists = CLValue.List(Array.Empty<CLValue>(), new CLListTypeInfo(CLType.U32));
+```
+
+For non-empty lists, the element type is inferred from the first value. If an explicit type is supplied, it must be compatible with that value's type; otherwise, `ArgumentOutOfRangeException` is thrown. All remaining values must still have compatible types. `CLValue.EmptyList(type)` remains available for explicitly typed empty lists.
+
 And, vice versa, convert a `CLValue` with type `List` to a C# List with `.ToList()`:
 
 ```csharp

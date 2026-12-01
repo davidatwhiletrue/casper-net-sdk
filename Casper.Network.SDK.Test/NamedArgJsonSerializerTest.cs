@@ -69,6 +69,30 @@ namespace NetCasperTest
             Assert.IsNotNull(clValue2);
         }
 
+        [TestCase(CLType.Any)]
+        [TestCase(CLType.U32)]
+        public void EmptyListRuntimeArgumentRoundTrips(CLType innerType)
+        {
+            var value = innerType == CLType.Any
+                ? CLValue.List(System.Array.Empty<CLValue>())
+                : CLValue.List(System.Array.Empty<CLValue>(), innerType);
+            var args = new List<NamedArg> {new NamedArg("weights", value)};
+            var json = JsonSerializer.Serialize(args, _options);
+            var jsonValue = JsonDocument.Parse(json).RootElement[0][1];
+
+            Assert.AreEqual("00000000", jsonValue.GetProperty("bytes").GetString());
+            Assert.AreEqual(innerType.ToString(), jsonValue.GetProperty("cl_type").GetProperty("List").GetString());
+
+            var decodedArgs = JsonSerializer.Deserialize<List<NamedArg>>(json, _options);
+            Assert.AreEqual("weights", decodedArgs[0].Name);
+            Assert.AreEqual(new CLListTypeInfo(innerType), decodedArgs[0].Value.TypeInfo);
+
+            var decoded = _byteSerializer.FromBytes(_byteSerializer.ToBytes(args[0]));
+            Assert.AreEqual("weights", decoded.Name);
+            Assert.AreEqual(value.TypeInfo, decoded.Value.TypeInfo);
+            Assert.AreEqual(value.Bytes, decoded.Value.Bytes);
+        }
+
         [Test]
         public void FromBytes_Bool()
         {
