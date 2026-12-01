@@ -10,6 +10,12 @@ All notable changes to this project will be documented in this file.  The format
 [comment]: <> (Security:   in case of vulnerabilities)
 
 
+## [Unreleased]
+
+### Changed
+
+* Replaced the .NET 8 target with .NET 10 in the SDK and CES packages, retaining .NET Standard 2.0 compatibility. Building the solution, examples, and tests now requires the .NET 10 SDK.
+
 ## [3.3.0]
 
 ### Added
